@@ -130,14 +130,14 @@ export default function Home() {
           </h1>
 
           <div className="mx-auto mt-6 flex justify-center">
-            <Image 
+            <Image
               src="/pal-logo-light.svg"
               alt="P.A.L. Logo"
               width={160}
               height={160}
               className="h-24 w-24 sm:h-28 sm:w-28 lg:h-32 lg:w-32 dark:hidden"
             />
-            <Image 
+            <Image
               src="/pal-logo-dark.svg"
               alt="P.A.L. Logo"
               width={160}
@@ -436,7 +436,7 @@ export default function Home() {
 
           <div className="mt-8 text-center">
             <p className="text-xs text-muted-foreground">
-              All prices are in Indian Rupees (INR) and exclude GST (18%). 
+              All prices are in Indian Rupees (INR) and exclude GST (18%).
               Need a custom plan? <Link href="/contact-sales" className="font-medium text-foreground hover:underline">Contact our sales team</Link>
             </p>
           </div>
@@ -475,14 +475,14 @@ export default function Home() {
       <footer className="border-t border-border/50 px-6 py-10">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-2">
-            <Image 
+            <Image
               src="/pal-logo-light.svg"
               alt="P.A.L. Logo"
               width={32}
               height={32}
               className="h-8 w-8 dark:hidden"
             />
-            <Image 
+            <Image
               src="/pal-logo-dark.svg"
               alt="P.A.L. Logo"
               width={32}

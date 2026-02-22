@@ -15,6 +15,9 @@ import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 
+// Force dynamic rendering for this page
+export const dynamic = 'force-dynamic';
+
 type UserType = "student" | "admin" | null;
 
 export default function LoginPage() {

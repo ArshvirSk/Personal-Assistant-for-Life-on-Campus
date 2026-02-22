@@ -36,7 +36,7 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 // Verification queue items
 type VerificationItem = {
@@ -84,7 +84,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 // ... (imports remain same)
 
-export default function AdminPage() {
+function AdminPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get("tab") as Tab | null;
@@ -2757,5 +2757,13 @@ export default function AdminPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <AdminPageContent />
+    </Suspense>
   );
 }

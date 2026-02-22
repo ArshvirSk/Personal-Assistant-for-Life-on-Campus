@@ -48,23 +48,20 @@ export function Navbar() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-
-  // Hide navbar on landing page, login, and signup pages
-  if (pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/signup/")) {
-    return null;
-  }
-
-  let theme = "light";
+  
+  // Get theme context safely - always call the hook
+  let theme: string = "light";
   let toggleTheme = () => {};
-
+  
   try {
     const themeContext = useTheme();
     theme = themeContext.theme;
     toggleTheme = themeContext.toggleTheme;
   } catch (e) {
-    // Theme provider not available yet
+    // ThemeProvider not ready yet, use defaults
   }
 
+  // ALL useEffect hooks MUST be called before any return
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -76,6 +73,13 @@ export function Navbar() {
     setIsAuthenticated(!!token);
     setUserRole(role);
   }, [pathname]);
+  
+  // Hide navbar on landing page, login, and signup pages - check AFTER all hooks
+  const shouldHide = pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/signup/");
+  
+  if (shouldHide) {
+    return null;
+  }
 
   const handleLogout = () => {
     localStorage.removeItem("token");
