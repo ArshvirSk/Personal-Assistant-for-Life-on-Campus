@@ -299,7 +299,7 @@ export default function DashboardPage() {
   const urgentNotifs = notifications.filter((n) => n.type === "urgent").length;
 
   return (
-    <div className="gradient-mesh min-h-screen px-6 py-10">
+    <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <OnboardingTour steps={dashboardTour} tourKey="dashboard" />
       <div className="mx-auto max-w-7xl">
         {/* Header */}

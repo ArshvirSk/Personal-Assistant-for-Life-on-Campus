@@ -921,7 +921,7 @@ function AdminPageContent() {
 
   if (loading) {
     return (
-      <div className="gradient-mesh min-h-screen px-6 py-10">
+      <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">
             <div className="h-10 bg-secondary rounded w-64 mb-2 animate-pulse" />
@@ -938,7 +938,7 @@ function AdminPageContent() {
       {/* Top Navigation Bar Removed - Moved to Main Sidebar */}
 
       {/* Main Content */}
-      <div className="px-6 py-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div className="mx-auto max-w-7xl">
           {/* Dashboard Tab */}
           {activeTab === "dashboard" && (

@@ -7,7 +7,6 @@ import {
   Heart,
   LayoutDashboard,
   LogIn,
-  LogOut,
   Menu,
   MessageCircle,
   Moon,
@@ -48,11 +47,11 @@ export function Navbar() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  
+
   // Get theme context safely - always call the hook
   let theme: string = "light";
   let toggleTheme = () => {};
-  
+
   try {
     const themeContext = useTheme();
     theme = themeContext.theme;
@@ -73,17 +72,23 @@ export function Navbar() {
     setIsAuthenticated(!!token);
     setUserRole(role);
   }, [pathname]);
-  
-  // Hide navbar on landing page, login, and signup pages - check AFTER all hooks
-  const shouldHide = pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/signup/");
-  
-  if (shouldHide) {
+
+  // Hide navbar completely on login/signup pages
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname?.startsWith("/signup/");
+
+  if (isAuthPage) {
     return null;
   }
 
+  // On internal pages, hide the navbar on desktop (md:hidden) because AppSidebar is present
+  const isInternalPage = pathname !== "/";
+
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userRole");
+    // Clear everything so we don't accidentally cache test mode or roles
+    localStorage.clear();
     setIsAuthenticated(false);
     setUserRole(null);
     router.push("/");
@@ -103,7 +108,11 @@ export function Navbar() {
   });
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl">
+    <nav
+      className={`sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl ${
+        isInternalPage ? "md:hidden" : ""
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-3">
           <Image
@@ -137,13 +146,13 @@ export function Navbar() {
           )}
 
           {isAuthenticated ? (
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-all hover:scale-[1.02]"
             >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
+              <LayoutDashboard className="h-4 w-4" />
+              Go to Dashboard
+            </Link>
           ) : (
             <Link
               href="/login"
@@ -188,16 +197,14 @@ export function Navbar() {
             })}
 
             {isAuthenticated ? (
-              <button
-                onClick={() => {
-                  handleLogout();
-                  setOpen(false);
-                }}
-                className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-secondary"
+              <Link
+                href="/dashboard"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-xl bg-foreground px-4 py-3 text-sm font-medium text-background"
               >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </button>
+                <LayoutDashboard className="h-4 w-4" />
+                Go to Dashboard
+              </Link>
             ) : (
               <Link
                 href="/login"

@@ -1,17 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  User,
-  Mail,
-  Phone,
-  Building,
-  Save,
-  Loader2,
-  Shield,
-  ArrowLeft,
-} from "lucide-react";
+import { ArrowLeft, Loader2, Save, Shield } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -34,7 +25,7 @@ export default function AdminSettingsPage() {
   const loadAdminData = async () => {
     try {
       setLoading(true);
-      
+
       // Load from localStorage or use mock data
       const storedProfile = localStorage.getItem("adminProfile");
 
@@ -66,13 +57,13 @@ export default function AdminSettingsPage() {
   const saveProfile = async () => {
     try {
       setSaving(true);
-      
+
       // Save to localStorage (in real app, would call API)
       localStorage.setItem("adminProfile", JSON.stringify(profileData));
-      
+
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      
+
       alert("Profile updated successfully!");
     } catch (error) {
       console.error("Failed to save profile:", error);
@@ -91,7 +82,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="gradient-mesh min-h-screen px-6 py-10">
+    <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <div className="mx-auto max-w-4xl">
         {/* Back Button */}
         <Link
@@ -121,10 +112,12 @@ export default function AdminSettingsPage() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold">Administrator Profile</h2>
-                <p className="text-sm text-muted-foreground">Update your personal information</p>
+                <p className="text-sm text-muted-foreground">
+                  Update your personal information
+                </p>
               </div>
             </div>
-            
+
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium mb-2">
@@ -180,7 +173,9 @@ export default function AdminSettingsPage() {
                 </label>
                 <select
                   value={profileData.department}
-                  onChange={(e) => handleProfileChange("department", e.target.value)}
+                  onChange={(e) =>
+                    handleProfileChange("department", e.target.value)
+                  }
                   className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                 >
                   <option value="Administration">Administration</option>
@@ -198,7 +193,9 @@ export default function AdminSettingsPage() {
                 <input
                   type="text"
                   value={profileData.designation}
-                  onChange={(e) => handleProfileChange("designation", e.target.value)}
+                  onChange={(e) =>
+                    handleProfileChange("designation", e.target.value)
+                  }
                   className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                 />
               </div>
@@ -242,7 +239,9 @@ export default function AdminSettingsPage() {
               <div className="flex items-center justify-between py-3 border-b border-border/50">
                 <div>
                   <p className="text-sm font-medium">Account Type</p>
-                  <p className="text-xs text-muted-foreground">Administrator Access</p>
+                  <p className="text-xs text-muted-foreground">
+                    Administrator Access
+                  </p>
                 </div>
                 <span className="rounded-full bg-chart-1/15 px-3 py-1 text-xs font-medium text-chart-1">
                   Admin
@@ -252,7 +251,9 @@ export default function AdminSettingsPage() {
               <div className="flex items-center justify-between py-3 border-b border-border/50">
                 <div>
                   <p className="text-sm font-medium">Account Status</p>
-                  <p className="text-xs text-muted-foreground">Your account is active</p>
+                  <p className="text-xs text-muted-foreground">
+                    Your account is active
+                  </p>
                 </div>
                 <span className="rounded-full bg-chart-4/15 px-3 py-1 text-xs font-medium text-chart-4">
                   Active
@@ -262,7 +263,9 @@ export default function AdminSettingsPage() {
               <div className="flex items-center justify-between py-3">
                 <div>
                   <p className="text-sm font-medium">Last Login</p>
-                  <p className="text-xs text-muted-foreground">Track your account activity</p>
+                  <p className="text-xs text-muted-foreground">
+                    Track your account activity
+                  </p>
                 </div>
                 <span className="text-sm text-muted-foreground">
                   {new Date().toLocaleDateString()}
@@ -278,7 +281,9 @@ export default function AdminSettingsPage() {
               <div className="text-sm">
                 <p className="font-medium text-chart-1 mb-1">Security Notice</p>
                 <p className="text-muted-foreground">
-                  For password changes or security settings, please contact the IT administrator or use the college's central authentication system.
+                  For password changes or security settings, please contact the
+                  IT administrator or use the college's central authentication
+                  system.
                 </p>
               </div>
             </div>

@@ -1,6 +1,10 @@
 {
-  "name": "nextjs-new",
-  "version": "0.1.0",
+  "name": "pal-campus-assistant",
+  "description": "AI-powered college onboarding and student support platform.",
+  "version": "1.0.0",
+  "author": "Full-Stack Developer",
+  "license": "MIT",
+  "homepage": "https://github.com/yourusername/pal-platform#readme",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

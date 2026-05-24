@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import multer from "multer";
+import { authenticate } from "../middleware/auth";
 import { BulkUploadService } from "../services/BulkUploadService";
-import { authenticateToken } from "../middleware/auth";
 
 const router = express.Router();
 
@@ -22,7 +22,11 @@ const upload = multer({
     if (allowedMimes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Invalid file type. Only Excel (.xlsx, .xls) and CSV files are allowed."));
+      cb(
+        new Error(
+          "Invalid file type. Only Excel (.xlsx, .xls) and CSV files are allowed.",
+        ),
+      );
     }
   },
 });
@@ -30,12 +34,12 @@ const upload = multer({
 /**
  * POST /api/bulk-upload
  * Upload and process Excel/CSV file to create user profiles
- * 
+ *
  * This is the endpoint that gets called when admin clicks "Upload & Process"
  */
 router.post(
   "/",
-  authenticateToken,
+  authenticate,
   upload.single("file"),
   async (req: Request, res: Response) => {
     try {
@@ -55,13 +59,15 @@ router.post(
         });
       }
 
-      console.log(`📁 Received file: ${req.file.originalname} (${req.file.size} bytes)`);
+      console.log(
+        `📁 Received file: ${req.file.originalname} (${req.file.size} bytes)`,
+      );
 
       // Process the file
       const bulkUploadService = new BulkUploadService();
       const result = await bulkUploadService.processBulkUpload(
         req.file.buffer,
-        req.file.originalname
+        req.file.originalname,
       );
 
       // Return results
@@ -78,14 +84,14 @@ router.post(
         error: process.env.NODE_ENV === "development" ? error.stack : undefined,
       });
     }
-  }
+  },
 );
 
 /**
  * GET /api/bulk-upload/template
  * Download CSV template for bulk upload
  */
-router.get("/template", authenticateToken, (req: Request, res: Response) => {
+router.get("/template", authenticate, (req: Request, res: Response) => {
   try {
     // Check if user is admin
     if (req.user?.role !== "admin") {
@@ -104,8 +110,11 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
 
     // Set headers for file download
     res.setHeader("Content-Type", "text/csv");
-    res.setHeader("Content-Disposition", "attachment; filename=bulk-upload-template.csv");
-    
+    res.setHeader(
+      "Content-Disposition",
+      "attachment; filename=bulk-upload-template.csv",
+    );
+
     return res.send(template);
   } catch (error: any) {
     console.error("Template download error:", error);

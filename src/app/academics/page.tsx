@@ -47,7 +47,7 @@ export default function AcademicsPage() {
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
   return (
-    <div className="gradient-mesh min-h-screen px-6 py-10">
+    <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

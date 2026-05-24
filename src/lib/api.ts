@@ -215,6 +215,11 @@ export const api = {
 
     getUsers: (filters?: any) =>
       apiClient.get("/admin/users", { params: filters }),
+
+    bulkUpload: (formData: FormData) =>
+      apiClient.post("/bulk-upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      }),
   },
 
   // Feature 1: Project Matchmaker

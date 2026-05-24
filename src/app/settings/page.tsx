@@ -1,27 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Building,
-  Calendar,
-  Save,
-  Loader2,
-  Settings as SettingsIcon,
-  Users,
-  Code,
-  Gamepad2,
-  Music,
   BookOpen,
   Camera,
-  Dumbbell,
   Check,
+  Code,
+  Dumbbell,
+  Gamepad2,
+  Loader2,
+  Music,
+  Save,
+  User,
+  Users,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import api from "@/lib/api";
+import { useEffect, useState } from "react";
 
 type Interest = {
   id: string;
@@ -67,7 +60,7 @@ export default function SettingsPage() {
   const loadUserData = async () => {
     try {
       setLoading(true);
-      
+
       // Load from localStorage or use mock data
       const storedProfile = localStorage.getItem("userProfile");
       const storedInterests = localStorage.getItem("userInterests");
@@ -99,7 +92,9 @@ export default function SettingsPage() {
       if (storedBio) {
         setBio(storedBio);
       } else {
-        setBio("Hey! I'm a first-year CS student passionate about technology and making new friends on campus.");
+        setBio(
+          "Hey! I'm a first-year CS student passionate about technology and making new friends on campus.",
+        );
       }
     } catch (error) {
       console.error("Failed to load user data:", error);
@@ -114,20 +109,20 @@ export default function SettingsPage() {
 
   const toggleInterest = (id: string) => {
     setSelectedInterests((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
 
   const saveProfile = async () => {
     try {
       setSaving(true);
-      
+
       // Save to localStorage (in real app, would call API)
       localStorage.setItem("userProfile", JSON.stringify(profileData));
-      
+
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      
+
       alert("Profile updated successfully!");
     } catch (error) {
       console.error("Failed to save profile:", error);
@@ -140,14 +135,14 @@ export default function SettingsPage() {
   const saveTribeInfo = async () => {
     try {
       setSaving(true);
-      
+
       // Save to localStorage
       localStorage.setItem("userInterests", JSON.stringify(selectedInterests));
       localStorage.setItem("userBio", bio);
-      
+
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      
+
       alert("Tribe information updated successfully!");
     } catch (error) {
       console.error("Failed to save tribe info:", error);
@@ -166,7 +161,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="gradient-mesh min-h-screen px-6 py-10">
+    <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <div className="mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-8">
@@ -212,7 +207,7 @@ export default function SettingsPage() {
                 <User className="h-5 w-5" />
                 Personal Information
               </h2>
-              
+
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium mb-2">
@@ -221,7 +216,9 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     value={profileData.name}
-                    onChange={(e) => handleProfileChange("name", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("name", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -233,7 +230,9 @@ export default function SettingsPage() {
                   <input
                     type="email"
                     value={profileData.email}
-                    onChange={(e) => handleProfileChange("email", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("email", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -245,7 +244,9 @@ export default function SettingsPage() {
                   <input
                     type="tel"
                     value={profileData.phone}
-                    onChange={(e) => handleProfileChange("phone", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("phone", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -275,9 +276,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Year
-                  </label>
+                  <label className="block text-sm font-medium mb-2">Year</label>
                   <input
                     type="text"
                     value={profileData.year}
@@ -293,7 +292,9 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     value={profileData.hostelBlock}
-                    onChange={(e) => handleProfileChange("hostelBlock", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("hostelBlock", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -305,7 +306,9 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     value={profileData.roomNumber}
-                    onChange={(e) => handleProfileChange("roomNumber", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("roomNumber", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -317,7 +320,9 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     value={profileData.hometown}
-                    onChange={(e) => handleProfileChange("hometown", e.target.value)}
+                    onChange={(e) =>
+                      handleProfileChange("hometown", e.target.value)
+                    }
                     className="w-full rounded-xl border border-border/50 bg-background px-4 py-3 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
@@ -352,11 +357,9 @@ export default function SettingsPage() {
                 <Users className="h-5 w-5" />
                 About Me
               </h2>
-              
+
               <div className="mb-6">
-                <label className="block text-sm font-medium mb-2">
-                  Bio
-                </label>
+                <label className="block text-sm font-medium mb-2">Bio</label>
                 <textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}

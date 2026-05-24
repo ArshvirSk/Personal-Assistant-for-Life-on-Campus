@@ -113,7 +113,12 @@ export function AppSidebar() {
     { href: "/admin/bulk-upload", label: "Bulk Upload", icon: Users },
   ];
 
-  if (pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname?.startsWith("/signup/")) {
+  if (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname?.startsWith("/signup/")
+  ) {
     return null;
   }
 
@@ -159,7 +164,7 @@ export function AppSidebar() {
                   {item.label}
                 </Link>
               ))}
-              
+
               <div className="mt-6 px-2 py-1.5 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                 User Management
               </div>
@@ -275,7 +280,7 @@ export function AppSidebar() {
           </Link>
           <button
             onClick={() => {
-              localStorage.removeItem("token");
+              localStorage.clear();
               window.location.href = "/";
             }}
             className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive w-full text-left"

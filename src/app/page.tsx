@@ -1,24 +1,23 @@
-import Link from "next/link";
-import Image from "next/image";
 import {
-  MessageCircle,
-  FileCheck,
-  Users,
-  LayoutDashboard,
   ArrowRight,
   Bot,
-  Sparkles,
-  Shield,
-  Check,
   Building2,
-  Zap,
-  Crown,
-  Wifi,
   Camera,
+  Check,
   CreditCard,
+  Crown,
+  FileCheck,
   GraduationCap,
+  LayoutDashboard,
   Mail,
+  MessageCircle,
+  Shield,
+  Sparkles,
+  Users,
+  Wifi,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const features = [
   {
@@ -111,73 +110,70 @@ const pricingPlans = [
 export default function Home() {
   return (
     <div className="gradient-mesh">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden px-6 pt-16 pb-20">
-        <div className="mx-auto max-w-5xl text-center">
-          {/* Floating badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-sm font-medium text-muted-foreground neu-flat">
-            <Sparkles className="h-4 w-4" />
-            AI-Powered Campus Onboarding
+      {/* Hero Section - Dark Theme Portfolio Style */}
+      <section className="relative overflow-hidden bg-[#0f172a] text-white px-6 pt-24 pb-32 rounded-b-[3rem] shadow-2xl">
+        <div className="mx-auto max-w-5xl text-center relative z-10">
+          
+          <div className="mb-8 inline-flex items-center justify-center">
+            <Image
+              src="/pal-logo-concept.svg"
+              alt="P.A.L. Spark Logo"
+              width={100}
+              height={100}
+              className="drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]"
+            />
           </div>
 
-          <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            Your Digital{" "}
-            <span className="relative">
-              Senior
-              <span className="absolute -bottom-1 left-0 h-2 w-full rounded-full iridescent-wave opacity-60" />
-            </span>
-            {" "}for Campus Life
+          <h1 className="mx-auto max-w-4xl text-5xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl mb-6">
+            P.A.L.
           </h1>
-
-          <div className="mx-auto mt-6 flex justify-center">
-            <Image
-              src="/pal-logo-light.svg"
-              alt="P.A.L. Logo"
-              width={160}
-              height={160}
-              className="h-24 w-24 sm:h-28 sm:w-28 lg:h-32 lg:w-32 dark:hidden"
-            />
-            <Image
-              src="/pal-logo-dark.svg"
-              alt="P.A.L. Logo"
-              width={160}
-              height={160}
-              className="h-24 w-24 sm:h-28 sm:w-28 lg:h-32 lg:w-32 hidden dark:inline"
-            />
-          </div>
-
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            P.A.L. transforms chaotic college onboarding into a seamless,
-            proactive journey. Smart document scanning, personalized guidance,
-            and social matching — all in one intelligent assistant.
+          
+          <p className="mx-auto max-w-2xl text-xl leading-relaxed text-indigo-100 sm:text-2xl font-medium mb-10">
+            Navigate Campus Life on Autopilot.
           </p>
+
+          <div className="grid gap-6 sm:grid-cols-3 max-w-4xl mx-auto mb-12 text-left">
+            <div className="bg-[#1e293b]/50 border border-[#334155] rounded-2xl p-6 backdrop-blur-sm">
+              <Bot className="h-8 w-8 text-[#6366F1] mb-4" />
+              <h3 className="text-lg font-semibold mb-2">AI Chat Assistant</h3>
+              <p className="text-sm text-slate-400">RAG-powered instant answers for campus policies and deadlines.</p>
+            </div>
+            <div className="bg-[#1e293b]/50 border border-[#334155] rounded-2xl p-6 backdrop-blur-sm">
+              <FileCheck className="h-8 w-8 text-[#6366F1] mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Smart-Scan Docs</h3>
+              <p className="text-sm text-slate-400">Vision AI validates IDs and marksheets instantly.</p>
+            </div>
+            <div className="bg-[#1e293b]/50 border border-[#334155] rounded-2xl p-6 backdrop-blur-sm">
+              <Users className="h-8 w-8 text-[#6366F1] mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Tribe Matcher</h3>
+              <p className="text-sm text-slate-400">AI social mapping to find peers with shared interests.</p>
+            </div>
+          </div>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              href="/signup/college"
-              className="group flex h-12 items-center gap-2 rounded-full bg-foreground px-7 text-base font-semibold text-background transition-all hover:scale-[1.02] hover:shadow-lg"
+              href="https://pal-platform.demo.com"
+              target="_blank"
+              className="group flex h-14 items-center gap-2 rounded-full bg-[#6366F1] px-8 text-base font-semibold text-white transition-all hover:bg-[#4f46e5] hover:scale-[1.02] shadow-[0_0_20px_rgba(99,102,241,0.4)]"
             >
-              <Building2 className="h-5 w-5" />
-              Get Started for Your College
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <Sparkles className="h-5 w-5" />
+              Live Demo
             </Link>
             <Link
-              href="/login"
-              className="flex h-12 items-center gap-2 rounded-full border border-border px-7 text-base font-semibold transition-all hover:bg-secondary neu-flat"
+              href="https://github.com/yourusername/pal-platform"
+              target="_blank"
+              className="flex h-14 items-center gap-2 rounded-full border-2 border-[#334155] bg-transparent px-8 text-base font-semibold text-white transition-all hover:bg-[#1e293b] hover:border-[#475569]"
             >
-              <Bot className="h-5 w-5" />
-              Login
+              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              View on GitHub
             </Link>
           </div>
-
-          <p className="mt-5 text-sm text-muted-foreground">
-            🎓 Free 30-day trial • No credit card required • Setup in 5 minutes
-          </p>
         </div>
 
-        {/* Decorative floating orbs */}
-        <div className="pointer-events-none absolute top-20 left-10 h-72 w-72 rounded-full bg-chart-1/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-40 right-10 h-56 w-56 rounded-full bg-chart-3/10 blur-3xl" />
+        {/* Decorative background grid and gradient */}
+        <div className="absolute inset-0 z-0 opacity-20" style={{ backgroundImage: "radial-gradient(#6366F1 1px, transparent 1px)", backgroundSize: "32px 32px" }}></div>
+        <div className="pointer-events-none absolute top-20 left-10 h-[500px] w-[500px] rounded-full bg-[#6366F1]/20 blur-[120px]" />
+        <div className="pointer-events-none absolute bottom-0 right-10 h-[400px] w-[400px] rounded-full bg-indigo-500/10 blur-[100px]" />
       </section>
 
       {/* Stats bar */}
@@ -304,7 +300,8 @@ export default function Home() {
               Simple, Transparent Pricing
             </h2>
             <p className="mt-3 text-base text-muted-foreground">
-              Choose the perfect plan for your institution. All plans include 30-day free trial.
+              Choose the perfect plan for your institution. All plans include
+              30-day free trial.
             </p>
           </div>
 
@@ -338,7 +335,9 @@ export default function Home() {
                       {plan.price}
                     </span>
                     {plan.period && (
-                      <span className="text-sm text-muted-foreground">{plan.period}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {plan.period}
+                      </span>
                     )}
                   </div>
                   <p className="mt-1 text-sm font-medium text-chart-1">
@@ -347,7 +346,11 @@ export default function Home() {
                 </div>
 
                 <Link
-                  href={plan.name === "P.A.L Pro" ? "/contact-sales" : "/signup/college"}
+                  href={
+                    plan.name === "P.A.L Pro"
+                      ? "/contact-sales"
+                      : "/signup/college"
+                  }
                   className="mb-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-background font-semibold transition-all hover:scale-[1.02]"
                 >
                   {plan.cta}
@@ -414,14 +417,19 @@ export default function Home() {
                   <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-secondary">
                     <feature.icon className="h-5 w-5" />
                   </div>
-                  <h4 className="mb-1 text-sm font-semibold">{feature.title}</h4>
-                  <p className="text-xs text-muted-foreground">{feature.desc}</p>
+                  <h4 className="mb-1 text-sm font-semibold">
+                    {feature.title}
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    {feature.desc}
+                  </p>
                 </div>
               ))}
             </div>
             <div className="mt-5 text-center">
               <p className="mb-3 text-xs text-muted-foreground">
-                Want just one of these features? We offer flexible à la carte pricing.
+                Want just one of these features? We offer flexible à la carte
+                pricing.
               </p>
               <Link
                 href="/contact-sales"
@@ -436,8 +444,14 @@ export default function Home() {
 
           <div className="mt-8 text-center">
             <p className="text-xs text-muted-foreground">
-              All prices are in Indian Rupees (INR) and exclude GST (18%).
-              Need a custom plan? <Link href="/contact-sales" className="font-medium text-foreground hover:underline">Contact our sales team</Link>
+              All prices are in Indian Rupees (INR) and exclude GST (18%). Need
+              a custom plan?{" "}
+              <Link
+                href="/contact-sales"
+                className="font-medium text-foreground hover:underline"
+              >
+                Contact our sales team
+              </Link>
             </p>
           </div>
         </div>
@@ -450,7 +464,8 @@ export default function Home() {
             Ready to Transform Your Campus Onboarding?
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Join leading institutions using P.A.L. to streamline student onboarding
+            Join leading institutions using P.A.L. to streamline student
+            onboarding
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link

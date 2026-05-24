@@ -1,0 +1,4 @@
+Type,Name,Email,Phone,Admission Number,Branch,Batch,Role,Department
+student,Alice Developer,arshvirsk26@gmail.com,+91-7777777777,CS-2026-901,Computer Science,2026,student,Computer Science
+student,Bob Builder,arshvirsk26@gmail.com,+91-8888888888,CS-2026-902,Computer Science,2026,student,Computer Science
+employee,Professor Smith,arshvirsk26@gmail.com,+91-9999999999,CS-2026-903,Computer Science,2024,faculty,Computer Science

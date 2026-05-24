@@ -1,22 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import api from "@/lib/api";
+import type { LucideIcon } from "lucide-react";
 import {
-  Users,
-  Code,
-  Gamepad2,
-  Music,
   BookOpen,
   Camera,
-  Dumbbell,
   Check,
-  MessageCircle,
-  Sparkles,
+  Code,
+  Dumbbell,
+  Gamepad2,
   Loader2,
+  MessageCircle,
+  Music,
   Send,
+  Sparkles,
+  Users,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import api from "@/lib/api";
+import { useEffect, useState } from "react";
 
 type Interest = {
   id: string;
@@ -106,11 +106,13 @@ export default function TribePage() {
   const [showChat, setShowChat] = useState(false);
   const [chatWith, setChatWith] = useState<Match | null>(null);
   const [chatMessage, setChatMessage] = useState("");
-  const [chatMessages, setChatMessages] = useState<{ from: string; message: string; time: string }[]>([]);
+  const [chatMessages, setChatMessages] = useState<
+    { from: string; message: string; time: string }[]
+  >([]);
 
   useEffect(() => {
     fetchData();
-    
+
     // Load saved interests from settings
     const savedInterests = localStorage.getItem("userInterests");
     if (savedInterests) {
@@ -121,10 +123,10 @@ export default function TribePage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      
+
       // Using mock data - interests and matches are already set in state
       console.log("Tribe page loaded with mock data");
-      
+
       /* Commented out real API calls for now
       // Fetch interest categories
       const categoriesRes = await api.social.getCategories();
@@ -174,7 +176,6 @@ export default function TribePage() {
         setSelected(Array.from(userInterests));
       }
       */
-
     } catch (error) {
       console.error("Failed to fetch tribe data:", error);
     } finally {
@@ -186,12 +187,12 @@ export default function TribePage() {
     const newSelected = selected.includes(id)
       ? selected.filter((i) => i !== id)
       : [...selected, id];
-    
+
     setSelected(newSelected);
-    
+
     // Mock mode - just update local state
     console.log("Interest toggled:", id, "Selected:", newSelected);
-    
+
     /* Commented out API calls for mock mode
     // Submit interests to backend
     if (newSelected.length > 0) {
@@ -245,7 +246,7 @@ export default function TribePage() {
     // Mock mode - just update local state
     setConnected((prev) => [...prev, matchId]);
     console.log("Connected with:", matchId);
-    
+
     /* Commented out API call for mock mode
     try {
       await api.social.respondToMatch(matchId, "accepted");
@@ -260,30 +261,38 @@ export default function TribePage() {
     setChatWith(match);
     setShowChat(true);
     setChatMessages([
-      { from: match.name, message: "Hey! Thanks for connecting!", time: "Just now" },
+      {
+        from: match.name,
+        message: "Hey! Thanks for connecting!",
+        time: "Just now",
+      },
     ]);
   };
 
   const sendChatMessage = () => {
     if (!chatMessage.trim() || !chatWith) return;
-    
+
     setChatMessages((prev) => [
       ...prev,
       { from: "You", message: chatMessage, time: "Just now" },
     ]);
     setChatMessage("");
-    
+
     // Simulate response after 1 second
     setTimeout(() => {
       setChatMessages((prev) => [
         ...prev,
-        { from: chatWith.name, message: "That sounds great! Let's catch up soon.", time: "Just now" },
+        {
+          from: chatWith.name,
+          message: "That sounds great! Let's catch up soon.",
+          time: "Just now",
+        },
       ]);
     }, 1000);
   };
 
   const filteredMatches = matches.filter((m) =>
-    m.sharedInterests.some((si) => selected.includes(si))
+    m.sharedInterests.some((si) => selected.includes(si)),
   );
 
   if (loading) {
@@ -295,7 +304,7 @@ export default function TribePage() {
   }
 
   return (
-    <div className="gradient-mesh min-h-screen px-6 py-10">
+    <div className="gradient-mesh min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <div className="mx-auto max-w-7xl flex gap-6">
         {/* Main Content */}
         <div className="flex-1 max-w-4xl">
@@ -310,130 +319,130 @@ export default function TribePage() {
             </p>
           </div>
 
-        {/* Interest selector */}
-        <div className="mb-10 rounded-3xl border border-border/50 bg-card p-6 neu-flat">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Your Interests
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {interests.map((interest) => {
-              const isSelected = selected.includes(interest.id);
-              return (
-                <button
-                  key={interest.id}
-                  onClick={() => toggleInterest(interest.id)}
-                  className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
-                    isSelected
-                      ? "bg-foreground text-background"
-                      : "bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground neu-flat"
-                  }`}
-                >
-                  <interest.icon className="h-4 w-4" />
-                  {interest.label}
-                  {isSelected && <Check className="h-3.5 w-3.5" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Matches */}
-        <div>
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold tracking-tight">
-              Your Matches ({filteredMatches.length})
+          {/* Interest selector */}
+          <div className="mb-10 rounded-3xl border border-border/50 bg-card p-6 neu-flat">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Your Interests
             </h2>
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Sparkles className="h-4 w-4" />
-              Sorted by compatibility
+            <div className="flex flex-wrap gap-3">
+              {interests.map((interest) => {
+                const isSelected = selected.includes(interest.id);
+                return (
+                  <button
+                    key={interest.id}
+                    onClick={() => toggleInterest(interest.id)}
+                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
+                      isSelected
+                        ? "bg-foreground text-background"
+                        : "bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground neu-flat"
+                    }`}
+                  >
+                    <interest.icon className="h-4 w-4" />
+                    {interest.label}
+                    {isSelected && <Check className="h-3.5 w-3.5" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {filteredMatches.length === 0 ? (
-            <div className="rounded-3xl border border-border/50 bg-card p-12 text-center neu-flat">
-              <Users className="mx-auto h-12 w-12 text-muted-foreground/30" />
-              <p className="mt-4 text-muted-foreground">
-                Select some interests to find your matches.
-              </p>
+          {/* Matches */}
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="text-xl font-semibold tracking-tight">
+                Your Matches ({filteredMatches.length})
+              </h2>
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Sparkles className="h-4 w-4" />
+                Sorted by compatibility
+              </div>
             </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {filteredMatches
-                .sort((a, b) => b.matchScore - a.matchScore)
-                .map((match) => {
-                  const isConnected = connected.includes(match.id);
-                  return (
-                    <div
-                      key={match.id}
-                      className="rounded-2xl border border-border/50 bg-card p-6 transition-all neu-flat"
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chart-1/15 text-sm font-bold text-chart-1">
-                          {match.avatar}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <h3 className="font-semibold">{match.name}</h3>
-                            <span className="text-sm font-bold text-chart-1">
-                              {match.matchScore}%
-                            </span>
+
+            {filteredMatches.length === 0 ? (
+              <div className="rounded-3xl border border-border/50 bg-card p-12 text-center neu-flat">
+                <Users className="mx-auto h-12 w-12 text-muted-foreground/30" />
+                <p className="mt-4 text-muted-foreground">
+                  Select some interests to find your matches.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {filteredMatches
+                  .sort((a, b) => b.matchScore - a.matchScore)
+                  .map((match) => {
+                    const isConnected = connected.includes(match.id);
+                    return (
+                      <div
+                        key={match.id}
+                        className="rounded-2xl border border-border/50 bg-card p-6 transition-all neu-flat"
+                      >
+                        <div className="flex items-start gap-4">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chart-1/15 text-sm font-bold text-chart-1">
+                            {match.avatar}
                           </div>
-                          <p className="mt-0.5 text-sm text-muted-foreground">
-                            {match.branch} — {match.hostelBlock}
-                          </p>
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {match.sharedInterests.map((si) => {
-                              const int = interests.find((i) => i.id === si);
-                              if (!int) return null;
-                              return (
-                                <span
-                                  key={si}
-                                  className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground"
-                                >
-                                  <int.icon className="h-3 w-3" />
-                                  {int.label}
-                                </span>
-                              );
-                            })}
-                          </div>
-                          <button
-                            onClick={() => connectWith(match.id)}
-                            disabled={isConnected}
-                            className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all ${
-                              isConnected
-                                ? "bg-chart-4/10 text-chart-4"
-                                : "bg-foreground text-background hover:scale-[1.02]"
-                            }`}
-                          >
-                            {isConnected ? (
-                              <>
-                                <Check className="h-4 w-4" />
-                                Connected
-                              </>
-                            ) : (
-                              <>
-                                <MessageCircle className="h-4 w-4" />
-                                Connect
-                              </>
-                            )}
-                          </button>
-                          {isConnected && (
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-semibold">{match.name}</h3>
+                              <span className="text-sm font-bold text-chart-1">
+                                {match.matchScore}%
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                              {match.branch} — {match.hostelBlock}
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {match.sharedInterests.map((si) => {
+                                const int = interests.find((i) => i.id === si);
+                                if (!int) return null;
+                                return (
+                                  <span
+                                    key={si}
+                                    className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground"
+                                  >
+                                    <int.icon className="h-3 w-3" />
+                                    {int.label}
+                                  </span>
+                                );
+                              })}
+                            </div>
                             <button
-                              onClick={() => openChat(match)}
-                              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium bg-chart-1/10 text-chart-1 hover:bg-chart-1/20 transition-all"
+                              onClick={() => connectWith(match.id)}
+                              disabled={isConnected}
+                              className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all ${
+                                isConnected
+                                  ? "bg-chart-4/10 text-chart-4"
+                                  : "bg-foreground text-background hover:scale-[1.02]"
+                              }`}
                             >
-                              <MessageCircle className="h-4 w-4" />
-                              Chat
+                              {isConnected ? (
+                                <>
+                                  <Check className="h-4 w-4" />
+                                  Connected
+                                </>
+                              ) : (
+                                <>
+                                  <MessageCircle className="h-4 w-4" />
+                                  Connect
+                                </>
+                              )}
                             </button>
-                          )}
+                            {isConnected && (
+                              <button
+                                onClick={() => openChat(match)}
+                                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium bg-chart-1/10 text-chart-1 hover:bg-chart-1/20 transition-all"
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                                Chat
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Sidebar - My Tribe */}
@@ -447,7 +456,7 @@ export default function TribePage() {
                   {connected.length}
                 </span>
               </div>
-              
+
               {connected.length === 0 ? (
                 <div className="text-center py-8">
                   <Users className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
@@ -469,7 +478,9 @@ export default function TribePage() {
                           {member.avatar}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{member.name}</p>
+                          <p className="font-medium text-sm truncate">
+                            {member.name}
+                          </p>
                           <p className="text-xs text-muted-foreground truncate">
                             {member.branch}
                           </p>
@@ -495,7 +506,9 @@ export default function TribePage() {
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold">{chatWith.name}</h3>
-                <p className="text-xs text-muted-foreground">{chatWith.branch}</p>
+                <p className="text-xs text-muted-foreground">
+                  {chatWith.branch}
+                </p>
               </div>
               <button
                 onClick={() => setShowChat(false)}

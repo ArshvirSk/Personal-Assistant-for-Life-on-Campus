@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import * as XLSX from "xlsx";
-import { pool } from "../config/database";
 import bcrypt from "bcrypt";
+import * as XLSX from "xlsx";
+import { supabaseAdmin } from "../config/database";
 
 interface ParsedUser {
   type: "student" | "employee";
@@ -42,7 +42,10 @@ export class BulkUploadService {
    * Main function to process bulk upload
    * This is what gets called when admin clicks "Upload & Process"
    */
-  async processBulkUpload(fileBuffer: Buffer, filename: string): Promise<ProcessingResult> {
+  async processBulkUpload(
+    fileBuffer: Buffer,
+    filename: string,
+  ): Promise<ProcessingResult> {
     console.log(`📊 Starting bulk upload processing for: ${filename}`);
 
     // Step 1: Parse Excel/CSV file
@@ -55,7 +58,9 @@ export class BulkUploadService {
 
     // Step 3: Process each user and insert into database
     const result = await this.processUsers(cleanedData);
-    console.log(`✓ Processing complete: ${result.successful} successful, ${result.failed} failed`);
+    console.log(
+      `✓ Processing complete: ${result.successful} successful, ${result.failed} failed`,
+    );
 
     return result;
   }
@@ -68,7 +73,7 @@ export class BulkUploadService {
       const workbook = XLSX.read(fileBuffer, { type: "buffer" });
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
-      
+
       // Convert to JSON with header row
       const data = XLSX.utils.sheet_to_json(worksheet, {
         raw: false, // Convert dates and numbers to strings
@@ -78,7 +83,9 @@ export class BulkUploadService {
       return data;
     } catch (error) {
       console.error("Error parsing file:", error);
-      throw new Error("Failed to parse file. Please ensure it's a valid Excel or CSV file.");
+      throw new Error(
+        "Failed to parse file. Please ensure it's a valid Excel or CSV file.",
+      );
     }
   }
 
@@ -123,7 +130,7 @@ Return the cleaned JSON array:`;
     try {
       const result = await model.generateContent(prompt);
       const response = result.response.text();
-      
+
       // Extract JSON from response (AI might wrap it in markdown)
       const jsonMatch = response.match(/\[[\s\S]*\]/);
       if (!jsonMatch) {
@@ -145,20 +152,23 @@ Return the cleaned JSON array:`;
   private manualParse(rawData: any[]): ParsedUser[] {
     return rawData.map((row) => {
       // Try to find name field (case-insensitive)
-      const nameField = Object.keys(row).find(
-        (key) => key.toLowerCase().includes("name")
+      const nameField = Object.keys(row).find((key) =>
+        key.toLowerCase().includes("name"),
       );
-      const emailField = Object.keys(row).find(
-        (key) => key.toLowerCase().includes("email")
+      const emailField = Object.keys(row).find((key) =>
+        key.toLowerCase().includes("email"),
       );
-      const phoneField = Object.keys(row).find(
-        (key) => key.toLowerCase().includes("phone")
+      const phoneField = Object.keys(row).find((key) =>
+        key.toLowerCase().includes("phone"),
       );
-      const typeField = Object.keys(row).find(
-        (key) => key.toLowerCase().includes("type")
+      const typeField = Object.keys(row).find((key) =>
+        key.toLowerCase().includes("type"),
       );
 
-      const type = row[typeField || "Type"]?.toLowerCase() === "student" ? "student" : "employee";
+      const type =
+        row[typeField || "Type"]?.toLowerCase() === "student"
+          ? "student"
+          : "employee";
 
       return {
         type,
@@ -259,7 +269,10 @@ Return the cleaned JSON array:`;
 
     if (user.type === "student") {
       if (!user.admissionNumber) {
-        return { valid: false, error: "Admission number is required for students" };
+        return {
+          valid: false,
+          error: "Admission number is required for students",
+        };
       }
       if (!user.branch) {
         return { valid: false, error: "Branch is required for students" };
@@ -282,31 +295,38 @@ Return the cleaned JSON array:`;
    * Check for duplicate email or admission number
    */
   private async checkDuplicate(user: ParsedUser): Promise<string | null> {
-    const client = await pool.connect();
     try {
       // Check email
-      const emailCheck = await client.query(
-        "SELECT id FROM users WHERE email = $1",
-        [user.email]
-      );
-      if (emailCheck.rows.length > 0) {
+      const { data: emailData, error: emailError } = await supabaseAdmin
+        .from("users")
+        .select("id")
+        .eq("email", user.email);
+
+      if (emailError) throw emailError;
+
+      if (emailData && emailData.length > 0) {
         return "email";
       }
 
       // Check admission number for students
       if (user.type === "student" && user.admissionNumber) {
-        const admissionCheck = await client.query(
-          "SELECT id FROM users WHERE admission_number = $1",
-          [user.admissionNumber]
-        );
-        if (admissionCheck.rows.length > 0) {
+        const { data: admissionData, error: admissionError } =
+          await supabaseAdmin
+            .from("users")
+            .select("id")
+            .eq("admission_number", user.admissionNumber);
+
+        if (admissionError) throw admissionError;
+
+        if (admissionData && admissionData.length > 0) {
           return "admission number";
         }
       }
 
       return null;
-    } finally {
-      client.release();
+    } catch (error) {
+      console.error("Error checking duplicates:", error);
+      throw error;
     }
   }
 
@@ -314,46 +334,38 @@ Return the cleaned JSON array:`;
    * Create user in database
    */
   private async createUser(user: ParsedUser): Promise<any> {
-    const client = await pool.connect();
     try {
       // Generate default password (can be changed later)
       const defaultPassword = "Welcome@123";
       const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
-      const query = `
-        INSERT INTO users (
-          name, 
-          email, 
-          password, 
-          phone, 
-          role, 
-          admission_number, 
-          branch, 
-          batch, 
-          department,
-          onboarding_status,
-          created_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
-        RETURNING id, name, email, role, admission_number, branch, batch, department
-      `;
+      const { data, error } = await supabaseAdmin
+        .from("users")
+        .insert({
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          role: user.role,
+          admission_number: user.admissionNumber || null,
+          branch: user.branch || null,
+          batch: user.batch ? parseInt(user.batch.toString()) : null,
+          current_phase: "documents",
+          overall_progress: 0,
+          enrollment_date: new Date().toISOString(),
+          created_at: new Date().toISOString(),
+        })
+        .select("id, name, email, role, admission_number, branch, batch")
+        .single();
 
-      const values = [
-        user.name,
-        user.email,
-        hashedPassword,
-        user.phone,
-        user.role,
-        user.admissionNumber || null,
-        user.branch || null,
-        user.batch || null,
-        user.department || null,
-        user.type === "student" ? "registered" : "completed",
-      ];
+      if (error) {
+        console.error("Error creating user:", error);
+        throw error;
+      }
 
-      const result = await client.query(query, values);
-      return result.rows[0];
-    } finally {
-      client.release();
+      return data;
+    } catch (error) {
+      console.error("Exception in createUser:", error);
+      throw error;
     }
   }
 

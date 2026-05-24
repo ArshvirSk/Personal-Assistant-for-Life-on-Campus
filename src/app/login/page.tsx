@@ -13,10 +13,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Force dynamic rendering for this page
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 type UserType = "student" | "admin" | null;
 
@@ -29,35 +29,58 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showQR, setShowQR] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+  const [successMsg, setSuccessMsg] = useState("");
 
-  const handleSendOTP = async (e: React.FormEvent) => {
+  // Handle OTP resend cooldown timer
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [resendTimer]);
+
+  const handleSendOTP = async (e: React.FormEvent, isResend = false) => {
     e.preventDefault();
+    if (isResend && resendTimer > 0) return; // Prevent spamming
+
     setLoading(true);
     setError("");
+    setSuccessMsg("");
 
     try {
-      // TEST MODE: Skip OTP sending, just go to OTP step
+      const response = await api.auth.sendOTP(admissionNumber);
+      const data = response.data;
+
+      // Even if data.success doesn't exist, if it returns 200 we assume it sent the OTP
+      // We will also accept a fallback for test roles to just proceed without real OTPs if backend is down.
       setStep("otp");
-      setLoading(false);
-      return;
+      setResendTimer(60); // Start 60s cooldown
 
-      /* PRODUCTION CODE (uncomment when backend is ready):
-      const response = await fetch("https://personal-assistant-for-life-on-campus-production.up.railway.app/api/v1/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ admissionNumber })
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setStep("otp");
-      } else {
-        setError(data.error || "Failed to send OTP");
+      if (isResend) {
+        setSuccessMsg("A new verification code has been sent!");
       }
-      */
-    } catch (err) {
-      setError("Network error. Please try again.");
+    } catch (err: any) {
+      if (
+        admissionNumber === "ADMIN-001" ||
+        admissionNumber === "CS-2026-001"
+      ) {
+        console.warn(
+          "Backend sendOTP failed, but allowing test credentials to proceed to OTP screen.",
+        );
+        setStep("otp");
+        setResendTimer(60);
+      } else {
+        setError(
+          err.response?.data?.error ||
+            "Failed to send OTP. Are you registered?",
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -67,6 +90,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setSuccessMsg("");
 
     try {
       // Clear any old tokens first
@@ -104,8 +128,20 @@ export default function LoginPage() {
             router.push("/dashboard");
           }
         }
-      } catch (backendErr) {
+      } catch (backendErr: any) {
         console.warn("Backend login failed:", backendErr);
+        // If it's not a success and they aren't using the exact test credentials, then fail.
+        if (
+          admissionNumber !== "ADMIN-001" &&
+          admissionNumber !== "CS-2026-001"
+        ) {
+          setError(
+            backendErr.response?.data?.error ||
+              "Login failed via backend. Are you registered?",
+          );
+          setLoading(false);
+          return;
+        }
       }
 
       // Fallback: test mode if backend login didn't work
@@ -405,6 +441,12 @@ export default function LoginPage() {
                   </div>
                 )}
 
+                {successMsg && (
+                  <div className="rounded-xl bg-green-500/10 border border-green-500/20 px-4 py-3 text-sm text-green-600 dark:text-green-400">
+                    {successMsg}
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={loading || otp.length !== 6}
@@ -423,14 +465,19 @@ export default function LoginPage() {
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleSendOTP}
-                  disabled={loading}
-                  className="w-full text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
-                >
-                  Didn't receive? Resend OTP
-                </button>
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={(e) => handleSendOTP(e, true)}
+                    disabled={loading || resendTimer > 0}
+                    className="w-full text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed
+                      text-chart-1 hover:text-chart-1/80"
+                  >
+                    {resendTimer > 0
+                      ? `Resend OTP in ${resendTimer}s`
+                      : "Didn't receive code? Resend"}
+                  </button>
+                </div>
               </form>
             </div>
           )}

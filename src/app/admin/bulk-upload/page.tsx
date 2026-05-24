@@ -1,7 +1,17 @@
 "use client";
 
+import api from "@/lib/api";
+import {
+  AlertCircle,
+  CheckCircle,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  Upload,
+  Users,
+  XCircle,
+} from "lucide-react";
 import { useState } from "react";
-import { Upload, Download, CheckCircle, XCircle, AlertCircle, Users, FileSpreadsheet, Loader2 } from "lucide-react";
 
 export default function BulkUploadPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -37,9 +47,9 @@ export default function BulkUploadPage() {
 
   const handleFile = (selectedFile: File) => {
     const validTypes = [
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'text/csv'
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv",
     ];
 
     if (!validTypes.includes(selectedFile.type)) {
@@ -61,26 +71,11 @@ export default function BulkUploadPage() {
       const formData = new FormData();
       formData.append("file", file);
 
-      // Get auth token
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("Please log in to upload files");
-        setUploading(false);
-        return;
-      }
+      // Call backend API via apiClient
+      const response = await api.admin.bulkUpload(formData);
+      const data = response.data;
 
-      // Call backend API
-      const response = await fetch("http://localhost:3001/api/v1/bulk-upload", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
+      if (!data.success) {
         throw new Error(data.message || "Upload failed");
       }
 
@@ -89,7 +84,12 @@ export default function BulkUploadPage() {
       setUploading(false);
     } catch (error: any) {
       console.error("Upload error:", error);
-      alert(error.message || "Failed to process upload");
+      // Fallback for getting error message from axios response
+      const serverMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to process upload";
+      alert(serverMessage);
       setUploading(false);
     }
   };
@@ -102,11 +102,11 @@ student,Jane Smith,jane.smith@college.edu,+91-9876543211,EC-2026-002,Electronics
 employee,Dr. Robert Brown,robert.brown@college.edu,+91-9876543212,,,2024,faculty,Computer Science
 employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty,Electronics`;
 
-    const blob = new Blob([template], { type: 'text/csv' });
+    const blob = new Blob([template], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'bulk-upload-template.csv';
+    a.download = "bulk-upload-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -118,7 +118,8 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
         <div className="mb-8">
           <h1 className="text-4xl font-bold">Bulk User Upload</h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            Upload Excel or CSV files to create multiple student and employee profiles automatically
+            Upload Excel or CSV files to create multiple student and employee
+            profiles automatically
           </p>
         </div>
 
@@ -171,7 +172,7 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
             }`}
           >
             <FileSpreadsheet className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-            
+
             {!file ? (
               <>
                 <p className="mb-2 text-lg font-semibold">
@@ -243,23 +244,31 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
         {results && (
           <div className="space-y-6">
             {/* Summary */}
-            <div className="rounded-3xl border border-border/50 bg-gradient-to-br from-chart-1/10 to-chart-3/10 p-8 neu-flat">
+            <div className="rounded-3xl border border-border/50 bg-linear-to-br from-chart-1/10 to-chart-3/10 p-8 neu-flat">
               <h2 className="mb-6 text-2xl font-bold">Upload Results</h2>
-              
+
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-border/50 bg-background p-6 text-center">
                   <Users className="mx-auto mb-2 h-8 w-8 text-chart-1" />
                   <div className="text-3xl font-bold">{results.total}</div>
-                  <div className="text-sm text-muted-foreground">Total Records</div>
+                  <div className="text-sm text-muted-foreground">
+                    Total Records
+                  </div>
                 </div>
                 <div className="rounded-2xl border border-border/50 bg-background p-6 text-center">
                   <CheckCircle className="mx-auto mb-2 h-8 w-8 text-chart-1" />
-                  <div className="text-3xl font-bold text-chart-1">{results.successful}</div>
-                  <div className="text-sm text-muted-foreground">Successful</div>
+                  <div className="text-3xl font-bold text-chart-1">
+                    {results.successful}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Successful
+                  </div>
                 </div>
                 <div className="rounded-2xl border border-border/50 bg-background p-6 text-center">
                   <XCircle className="mx-auto mb-2 h-8 w-8 text-destructive" />
-                  <div className="text-3xl font-bold text-destructive">{results.failed}</div>
+                  <div className="text-3xl font-bold text-destructive">
+                    {results.failed}
+                  </div>
                   <div className="text-sm text-muted-foreground">Failed</div>
                 </div>
               </div>
@@ -267,11 +276,15 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border/50 bg-background p-4">
                   <div className="text-2xl font-bold">{results.students}</div>
-                  <div className="text-sm text-muted-foreground">Students Created</div>
+                  <div className="text-sm text-muted-foreground">
+                    Students Created
+                  </div>
                 </div>
                 <div className="rounded-2xl border border-border/50 bg-background p-4">
                   <div className="text-2xl font-bold">{results.employees}</div>
-                  <div className="text-sm text-muted-foreground">Employees Created</div>
+                  <div className="text-sm text-muted-foreground">
+                    Employees Created
+                  </div>
                 </div>
               </div>
             </div>
@@ -284,7 +297,8 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
                   <h2 className="text-xl font-bold">Errors Found</h2>
                 </div>
                 <p className="mb-6 text-sm text-muted-foreground">
-                  The following records could not be processed. Please fix these errors and upload again.
+                  The following records could not be processed. Please fix these
+                  errors and upload again.
                 </p>
 
                 <div className="space-y-3">
@@ -295,8 +309,12 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="font-semibold">Row {error.row}: {error.name}</div>
-                          <div className="mt-1 text-sm text-destructive">{error.error}</div>
+                          <div className="font-semibold">
+                            Row {error.row}: {error.name}
+                          </div>
+                          <div className="mt-1 text-sm text-destructive">
+                            {error.error}
+                          </div>
                         </div>
                         <XCircle className="h-5 w-5 text-destructive" />
                       </div>
@@ -306,12 +324,12 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
 
                 <button
                   onClick={() => {
-                    const errorCSV = `Row,Name,Error\n${results.errors.map((e: any) => `${e.row},${e.name},${e.error}`).join('\n')}`;
-                    const blob = new Blob([errorCSV], { type: 'text/csv' });
+                    const errorCSV = `Row,Name,Error\n${results.errors.map((e: any) => `${e.row},${e.name},${e.error}`).join("\n")}`;
+                    const blob = new Blob([errorCSV], { type: "text/csv" });
                     const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
+                    const a = document.createElement("a");
                     a.href = url;
-                    a.download = 'upload-errors.csv';
+                    a.download = "upload-errors.csv";
                     a.click();
                     URL.revokeObjectURL(url);
                   }}
@@ -327,7 +345,9 @@ employee,Prof. Sarah Davis,sarah.davis@college.edu,+91-9876543213,,,2024,faculty
             {results.failed === 0 && (
               <div className="rounded-3xl border border-chart-1/30 bg-chart-1/10 p-8 text-center neu-flat">
                 <CheckCircle className="mx-auto mb-4 h-16 w-16 text-chart-1" />
-                <h2 className="mb-2 text-2xl font-bold">All Records Processed Successfully!</h2>
+                <h2 className="mb-2 text-2xl font-bold">
+                  All Records Processed Successfully!
+                </h2>
                 <p className="text-muted-foreground">
                   {results.total} profiles have been created in the database.
                 </p>

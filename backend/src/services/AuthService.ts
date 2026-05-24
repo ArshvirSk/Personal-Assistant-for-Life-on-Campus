@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
 import { supabaseAdmin } from "../config/database";
 import { isRedisAvailable, redisClient } from "../config/redis";
 import { User } from "../models/User";
@@ -26,6 +27,62 @@ export interface OTPResponse {
 }
 
 export class AuthService {
+  /**
+   * Send OTP Email via Nodemailer
+   */
+  private async sendEmailOTP(
+    to: string,
+    name: string,
+    otp: string,
+  ): Promise<boolean> {
+    try {
+      if (
+        !process.env.SMTP_HOST ||
+        !process.env.SMTP_USER ||
+        !process.env.SMTP_PASS
+      ) {
+        logger.warn(
+          "SMTP credentials not configured. Skipping email OTP delivery.",
+        );
+        return false;
+      }
+
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: parseInt(process.env.SMTP_PORT || "587"),
+        secure: process.env.SMTP_SECURE === "true", // true for 465, false for 587
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+
+      const mailOptions = {
+        from: `"P.A.L. Security Team" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
+        to: to,
+        subject: "Your P.A.L. Login Verification Code",
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #eaeaea; border-radius: 10px;">
+            <h2 style="color: #2b2b2b;">Welcome to P.A.L.</h2>
+            <p>Hi ${name},</p>
+            <p>Your login verification code is:</p>
+            <div style="text-align: center; margin: 30px 0;">
+              <h1 style="color: #4CAF50; letter-spacing: 5px; padding: 15px 20px; background: #f4f4f4; display: inline-block; border-radius: 8px; font-family: monospace;">${otp}</h1>
+            </div>
+            <p>This code will expire in <strong>5 minutes</strong>.</p>
+            <p style="color: #888; font-size: 12px; margin-top: 40px;">If you didn't request this code, please silently ignore this email.</p>
+          </div>
+        `,
+      };
+
+      await transporter.sendMail(mailOptions);
+      return true;
+    } catch (error) {
+      logger.error("Failed to send email OTP via Nodemailer:", error);
+      return false;
+    }
+  }
+
   /**
    * Generate a 6-digit OTP
    */
@@ -125,12 +182,18 @@ export class AuthService {
         logger.info(`OTP for ${admissionNumber}: ${otp}`);
       }
 
-      // TODO: Send OTP via SMS/WhatsApp using Twilio
-      // await this.sendSMS(user.phone, `Your P.A.L. login OTP is: ${otp}`);
+      // Send OTP via Email
+      const emailSent = await this.sendEmailOTP(user.email, user.name, otp);
 
-      logger.info(
-        `OTP sent to ${user.phone} for admission number ${admissionNumber}`,
-      );
+      if (emailSent) {
+        logger.info(
+          `OTP email sent to ${user.email} for admission number ${admissionNumber}`,
+        );
+      } else {
+        logger.warn(
+          `Failed to send OTP email to ${user.email}, user will need to check server logs in dev mode.`,
+        );
+      }
 
       return {
         success: true,
